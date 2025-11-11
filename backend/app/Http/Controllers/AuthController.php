@@ -21,7 +21,7 @@ class AuthController extends Controller
        $user = User::create([
         'name' => $request->input('name'),
         'email' => $request->input('email'),
-        'password' => $request->input('password'),
+        'password' => Hash::make($request->input('password')),
        ]);
 
        if($user){
@@ -33,9 +33,9 @@ class AuthController extends Controller
 
        return response()->json([
         'message' => 'Something Went Wrong!'
-       ], 500);
+       ], 404);
+
     } catch (\Exception $e) {
-            // Log::error('Error registion: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Error registion'
@@ -45,9 +45,11 @@ class AuthController extends Controller
 
    public function login(Request $request)
    {
-     if(!$token = auth()->attempt($request->only('email', 'password'))) {
-        return response()->json(['error' => 'Invaild creadentials'], 401);
-     }
+     $credentials = $request->only('email', 'password');
+
+    if (!$token = auth('api')->attempt($credentials)) {  
+        return response()->json(['error' => 'Invalid credentials'], 401);
+    }
 
      return response()->json(['token' => $token]);
 
@@ -55,6 +57,7 @@ class AuthController extends Controller
 
     public function me()
     {
+        Log::info('9999');
         return response()->json(auth()->user());
     }
 }
