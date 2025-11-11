@@ -7,6 +7,7 @@ import {
 import App from "./App.jsx";
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import './index.css';
 
 
 const router = createBrowserRouter([
