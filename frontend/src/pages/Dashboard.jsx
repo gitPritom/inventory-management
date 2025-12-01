@@ -8,7 +8,6 @@ export default function Dashboard() {
     api.get("/me")
       .then((res) => setMe(res.data))
       .catch(() => {
-        // token invalid/expired
         localStorage.removeItem("token");
         window.location.href = "/";
       });
