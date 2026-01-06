@@ -12,7 +12,7 @@ export default function Login() {
     try {
       const res = await api.post('/login', { email, password });
       localStorage.setItem('token', res.data.token);
-      // console.log('Login successful:', res.data);
+      console.log('Login successful:', res.data);
       navigate("/dashboard");
     } catch (err) {
       alert('Invalid email or password');

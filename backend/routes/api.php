@@ -1,13 +1,23 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Inventory\Login\AuthController;
+use App\Http\Controllers\Inventory\Product\BrandController;
 
 // Route::controller(AuthController::class)
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login',    [AuthController::class, 'login']);
+
+Route::controller(AuthController::class)->group(function () {
+    Route::post('/register', 'register');
+    Route::post('/login', 'login');
+});
 
 Route::middleware(['auth:api'])->group(function () {
-    Route::get('/me', [AuthController::class, 'me']);
+    Route::controller(AuthController::class)->group(function() {
+       Route::get('/me',  'dashboard');
+    }); 
+
+    Route::controller(BrandController::class)->group(function() {
+       Route::get('/brands',  'store');
+    }); 
 });
 

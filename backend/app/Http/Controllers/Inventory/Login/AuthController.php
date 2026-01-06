@@ -1,13 +1,15 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Inventory\Login;
 
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Redis;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Resources\Auth\UserResource;
+use App\Services\Auth\AuthService;
 
 class AuthController extends Controller
 {
@@ -15,7 +17,7 @@ class AuthController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email',
+            'email' => 'required|email|unique',
             'password' => 'required'
         ]);
         try {
@@ -43,33 +45,40 @@ class AuthController extends Controller
         }
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request, AuthService $service)
     {
-        $credentials = $request->only('email', 'password');
+        try {
+            $result = $service->login($request->validated());
 
-        // Redis::set('test', 'hello');
-        // return Redis::get('test');
+            if(!$result) {
+                return response()->json([
+                    "message" => "Invalid credentials",
+                ], 401);
+            }
 
+           return response()->json([
+            'token' => $result['token'],
+            'user'  => new UserResource($result['user'])
+        ]);
 
-        if (!$token = auth()->attempt($credentials)) {
-            return response()->json(['error' => 'Invalid credentials'], 401);
+        } catch (\Exception $e) {
+            info("Error in user login", ['error' => $e->getMessage()]);
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while processing your request.',
+                'error' => $e->getMessage()
+            ], 500);
         }
-
-        $user = auth()->user();
-
-        Redis::set("user:{$user->id}:token", $token);
-
-        return response()->json(['token' => $token]);
     }
 
-    public function me()
+    public function dashboard()
     {
         Log::info('9999');
         $user = auth()->user();
         $token = request()->bearerToken();
 
         $redisToken = Redis::get("user:{$user->id}:token");
-        
+
         // Log::info('Token: '. $token);
         // Log::info("Redis Token: ". $redisToken);
 
