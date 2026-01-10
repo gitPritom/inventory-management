@@ -9,27 +9,27 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\PDF;
 use App\Events\TokenUpdated;
+use App\Http\Requests\Products\BrandRequest;
+use App\Http\Resources\Inventory\BrandResource;
+use App\services\Products\BrandService;
 use Exception;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class BrandController extends Controller
 {
-  public function store(Request $request)
+  public function store(BrandRequest $request, BrandService $service)
   {
-     $request->validate([
-        'name' => 'required|string',
-        'logo' => 'required|file|max:2048'
-      ]);
-    try {
-
-      
-     
-    } catch (Exception $e) {
-      Log::error('Upi Payment Transaction: ' . $e->getMessage());
-      return response()->json([
-        'success' => false,
-        'message' => 'Upi Payment Transaction'
-      ], 500);
+    if ($service->createBrand($request->validated())) {
+      return response()->json(["message" => "New Brand Store Successfully"], 201);
+    } else {
+      return response()->json(["message" => "Server Error"], 500);
     }
+  }
+
+  public function show(BrandService $service)
+  {
+    return BrandResource::collection(
+      $service->listingBrand()
+    );
   }
 }

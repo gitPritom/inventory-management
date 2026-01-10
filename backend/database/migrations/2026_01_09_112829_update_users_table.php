@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table("users", function(Blueprint $table) {
-           $table->char("role", 1)->default('C')->after("password")->comment("Admin, Manager, Salesman, Clerk, Buyers");
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('salt');
         });
     }
 
@@ -21,8 +21,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table("users", function(Blueprint $table) {
-           $table->dropColumn("role");
-        });
+        
     }
 };

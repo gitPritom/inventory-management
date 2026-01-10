@@ -14,7 +14,7 @@ class CheckRoleUser
             return response()->json(["message" => 'Unauthorized'], 401);
         }
         if(auth()->user()->role !== $role) {
-            return response()->json(["message" => "Forbidden"], 403);
+            return response()->json(["message" => "Not Found"], 404);
         }
         
         return $next($request);
